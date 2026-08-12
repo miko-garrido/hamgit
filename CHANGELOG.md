@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.1](https://github.com/miko-garrido/hamgit/compare/v0.3.0...v0.3.1) (2026-08-12)
+
+
+### Bug Fixes
+
+* skip remote actions without an upstream ([18cf33b](https://github.com/miko-garrido/hamgit/commit/18cf33bac168b1915d78b9dd5a0d18883719c164))
+
 ## [0.3.0](https://github.com/miko-garrido/hamgit/compare/v0.2.1...v0.3.0) (2026-07-30)
 
 
