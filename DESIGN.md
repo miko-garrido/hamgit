@@ -12,7 +12,7 @@ status, and remote ahead/behind state, with pull / push / sync / switch-branch a
 1. **The table is the app.** One screen, no navigation. Every repo is a row; everything you can do, you do to rows.
 2. **No toolbar.** Actions live in exactly three places: the title bar for global actions (add folders, refresh all), the right-click context menu for its row or current selection, and the floating selection bar for bulk actions.
 3. **Branch switching is single-repo.** The branch palette works on one repo at a time. There is deliberately no bulk branch change.
-4. **Read-mostly safety.** Hamgit reads constantly, writes only on request. Bulk actions skip unsafe repos (dirty, conflict, detached) instead of failing, and report partial success ("Pulled 5 of 7"). Remove only untracks a folder — nothing on disk is ever touched.
+4. **Read-mostly safety.** Hamgit reads constantly, writes only on request. Bulk actions skip unsafe repos (dirty, conflict, detached, error, or no upstream) instead of failing, and report partial success ("Pulled 5 of 7"). Remove only untracks a folder — nothing on disk is ever touched.
 5. **Destructive means rose.** Dusty rose is reserved for destructive/failed things. Every destructive action gets a confirm dialog whose button restates the consequence ("Remove 2 folders"), never "Yes".
 6. **State is shade, not lines.** Rows and buttons have no borders. Hover/pressed/selected are fills; boundaries come from geometry. Hairlines exist only on surfaces (menus, dialogs, inputs, pills).
 7. **Color is meaning.** Sage = clean/success, apricot = dirty/caution, rose = conflict/error/destructive, slate = detached/neutral. One hue never carries two meanings.
@@ -229,7 +229,7 @@ in localStorage alongside the repo list.
   (offline/auth still show local state). Post-action refreshes inspect only.
 - Refresh concurrency 12; action concurrency 6. Operations remain serialized
   per repository so refresh and mutation commands never overlap on one working tree.
-- Bulk pull/sync eligibility: skip dirty/conflict/detached/error repos, report partial success.
+- Bulk pull/push/sync eligibility: skip dirty/conflict/detached/error/no-upstream repos, report partial success.
 - Sync = pull (ff-only) then push; a pull failure aborts the push and reports the error.
 - Sort: Repo ascending by default; clicking a column header sorts by it (toggle asc/desc, ↑/↓ indicator).
 - Remove: never touches disk; confirm dialog always.

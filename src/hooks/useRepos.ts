@@ -8,6 +8,7 @@ import {
 } from "../lib/concurrency";
 import { invoke, pickDirectories } from "../lib/invoke";
 import { folderName } from "../lib/format";
+import { repositoryActionSkipReason } from "../lib/repositoryActions";
 import type {
   ActionResult,
   BulkActionResult,
@@ -47,19 +48,6 @@ function pendingRow(folder: string): RepoRow {
     actingVerb: null,
     note: null,
   };
-}
-
-/** Bulk pull/push/sync eligibility per DESIGN.md: skip dirty/conflict/detached/error repos. */
-function isEligible(row: RepoRow): boolean {
-  return !row.isDirty && !row.hasConflicts && !row.isDetached && row.status !== "Error";
-}
-
-function skipReason(row: RepoRow): string {
-  if (row.hasConflicts) return "unresolved merge conflicts";
-  if (row.isDirty) return "uncommitted changes";
-  if (row.isDetached) return "detached HEAD";
-  if (row.status === "Error") return row.error ?? "repository error";
-  return "not eligible";
 }
 
 type LoadOptions = {
@@ -218,10 +206,13 @@ export function useRepos() {
       verb: "pull" | "push" | "sync",
       run: (row: RepoRow) => Promise<void>,
     ): Promise<BulkActionResult> => {
-      const allowed = targetRows.filter(isEligible);
-      const skipped = targetRows
-        .filter((row) => !isEligible(row))
-        .map((row) => ({ folder: row.folder, repo: row.repo, reason: skipReason(row) }));
+      const allowed: RepoRow[] = [];
+      const skipped: BulkActionResult["skipped"] = [];
+      for (const row of targetRows) {
+        const reason = repositoryActionSkipReason(row);
+        if (reason === null) allowed.push(row);
+        else skipped.push({ folder: row.folder, repo: row.repo, reason });
+      }
       const succeeded: string[] = [];
       const failed: { folder: string; repo: string; message: string }[] = [];
 
